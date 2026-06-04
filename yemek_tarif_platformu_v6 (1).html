@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LezzetHub — Yemek Tarif Platformu</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #C8410B;
+    --primary-light: #F5E8E2;
+    --primary-dark: #8B2D07;
+    --accent: #2D6A4F;
+    --accent-light: #E8F5EE;
+    --gold: #D4A017;
+    --gold-light: #FDF4DC;
+    --bg: #FAF8F5;
+    --bg2: #F2EDE7;
+    --surface: #FFFFFF;
+    --border: #E8E0D6;
+    --text: #1A1208;
+    --text2: #5C4A35;
+    --text3: #9C8A75;
+    --shadow: 0 2px 16px rgba(26,18,8,0.08);
+    --shadow-lg: 0 8px 40px rgba(26,18,8,0.14);
+    --radius: 12px;
+    --radius-lg: 20px;
+    --sidebar: 260px;
+    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+  h1, h2, h3, .brand { font-family: 'Playfair Display', serif; }
+
+  /* ==================== LOGIN ==================== */
+  #login-screen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #1A0A02 0%, #3D1A0A 40%, #6B2D12 70%, #C8410B 100%);
+    position: relative; overflow: hidden;
+  }
+  #login-screen::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 20% 80%, rgba(200,65,11,0.3) 0%, transparent 50%),
+                      radial-gradient(circle at 80% 20%, rgba(212,160,23,0.2) 0%, transparent 50%);
+  }
+  .login-card {
+    background: var(--surface); border-radius: 24px; padding: 48px;
+    width: 420px; position: relative; z-index: 1;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+  }
+  .login-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+  .login-logo-icon {
+    width: 48px; height: 48px; background: var(--primary); border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; color: #fff;
+  }
+  .login-logo-text { font-size: 26px; color: var(--primary); font-weight: 700; }
+  .login-logo-text span { color: var(--accent); }
+  .login-tagline { font-size: 14px; color: var(--text3); margin-bottom: 32px; line-height: 1.5; }
+  .login-tabs { display: flex; gap: 4px; background: var(--bg2); border-radius: 10px; padding: 4px; margin-bottom: 28px; }
+  .login-tab {
+    flex: 1; padding: 9px; text-align: center; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-weight: 500; color: var(--text3); transition: var(--transition);
+  }
+  .login-tab.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+    border-radius: 10px; font-size: 14px; font-family: inherit;
+    background: var(--bg); color: var(--text); outline: none;
+    transition: var(--transition);
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--primary); background: var(--surface);
+    box-shadow: 0 0 0 3px rgba(200,65,11,0.1);
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 22px; border-radius: 10px; font-size: 14px; font-weight: 600;
+    cursor: pointer; border: none; font-family: inherit; transition: var(--transition);
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--text2); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { background: var(--bg2); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: #1D5240; }
+  .btn-sm { padding: 7px 14px; font-size: 13px; }
+  .btn-danger { background: #E53E3E; color: #fff; }
+  .btn-danger:hover { background: #C53030; }
+  .demo-accounts { margin-top: 20px; padding: 14px; background: var(--bg2); border-radius: 10px; }
+  .demo-accounts p { font-size: 12px; color: var(--text3); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .demo-btn { display: inline-flex; align-items: center; gap: 6px; margin: 3px 4px 3px 0; padding: 5px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; font-size: 12px; cursor: pointer; color: var(--text2); font-family: inherit; transition: var(--transition); }
+  .demo-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .error-msg { color: #E53E3E; font-size: 13px; margin-top: 8px; display: none; }
+  /* PHONE INPUT */
+  .phone-input-wrap { display: flex; gap: 8px; }
+  .phone-prefix { padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; background: var(--bg2); color: var(--text); white-space: nowrap; font-family: inherit; font-weight: 600; }
+  /* OTP */
+  .otp-inputs { display: flex; gap: 8px; justify-content: center; margin: 12px 0; }
+  .otp-input { width: 46px; height: 54px; border: 2px solid var(--border); border-radius: 10px; font-size: 22px; font-weight: 700; text-align: center; font-family: inherit; background: var(--bg); color: var(--text); outline: none; transition: var(--transition); }
+  .otp-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(200,65,11,0.12); background: var(--surface); }
+  .otp-info { font-size: 13px; color: var(--text3); text-align: center; margin-bottom: 8px; }
+  .resend-btn { background: none; border: none; color: var(--primary); font-size: 13px; cursor: pointer; font-family: inherit; text-decoration: underline; padding: 0; }
+  .resend-btn:disabled { color: var(--text3); text-decoration: none; cursor: default; }
+  .step-back { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text3); cursor: pointer; margin-bottom: 16px; background: none; border: none; font-family: inherit; padding: 0; }
+  .step-back:hover { color: var(--primary); }
+  /* SOCIAL LOGIN */
+  .social-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0; color: var(--text3); font-size: 12px; }
+  .social-divider::before, .social-divider::after { content:''; flex:1; height:1px; background: var(--border); }
+  .social-btns { display: flex; gap: 8px; }
+  .social-btn { flex:1; display:flex; align-items:center; justify-content:center; gap:7px; padding:10px; border:1.5px solid var(--border); border-radius:10px; font-size:13px; font-weight:500; cursor:pointer; background: var(--surface); color: var(--text2); font-family:inherit; transition:var(--transition); }
+  .social-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+  /* ==================== APP LAYOUT ==================== */
+  #app { display: none; min-height: 100vh; }
+  .app-layout { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar); background: #1A0A02; color: #fff;
+    display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0;
+    z-index: 100; transition: var(--transition);
+  }
+  .sidebar-brand {
+    padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sidebar-brand-icon { width: 36px; height: 36px; background: var(--primary); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .sidebar-brand-text { font-size: 18px; color: #fff; font-weight: 700; }
+  .sidebar-brand-text span { color: #F4A07A; }
+  .sidebar-user {
+    margin: 16px; padding: 12px; background: rgba(255,255,255,0.05);
+    border-radius: 10px; display: flex; align-items: center; gap: 10px;
+  }
+  .user-avatar {
+    width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0;
+  }
+  .avatar-admin { background: #C8410B; color: #fff; }
+  .avatar-user { background: #2D6A4F; color: #fff; }
+  .user-info p:first-child { font-size: 13px; font-weight: 600; }
+  .user-info p:last-child { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .user-badge {
+    margin-left: auto; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .badge-admin { background: rgba(200,65,11,0.3); color: #F4A07A; }
+  .badge-user { background: rgba(45,106,79,0.3); color: #7EC8A0; }
+  .sidebar-nav { flex: 1; padding: 8px; overflow-y: auto; }
+  .nav-section-title { font-size: 10px; color: rgba(255,255,255,0.3); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; padding: 16px 12px 6px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px;
+    cursor: pointer; color: rgba(255,255,255,0.6); font-size: 14px; font-weight: 500;
+    transition: var(--transition); margin-bottom: 2px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .nav-item.active { background: var(--primary); color: #fff; }
+  .nav-item-icon { width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .nav-item-badge { margin-left: auto; background: var(--primary); color: #fff; padding: 1px 6px; border-radius: 8px; font-size: 10px; }
+  .sidebar-footer { padding: 16px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .logout-btn {
+    width: 100%; display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+    background: transparent; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
+    color: rgba(255,255,255,0.5); cursor: pointer; font-size: 13px; font-family: inherit;
+    transition: var(--transition);
+  }
+  .logout-btn:hover { background: rgba(229,62,62,0.15); border-color: rgba(229,62,62,0.3); color: #FC8181; }
+
+  /* MAIN */
+  .main-content { margin-left: var(--sidebar); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 14px 28px; display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-title { font-size: 18px; font-weight: 600; flex: 1; }
+  .topbar-search {
+    display: flex; align-items: center; gap: 8px; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; flex: 1; max-width: 320px;
+  }
+  .topbar-search input { border: none; background: transparent; outline: none; font-size: 14px; font-family: inherit; width: 100%; color: var(--text); }
+  .page-content { padding: 28px; flex: 1; }
+
+  /* ==================== PAGES ==================== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* DASHBOARD */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-card {
+    background: var(--surface); border-radius: var(--radius-lg); padding: 20px 24px;
+    border: 1px solid var(--border); position: relative; overflow: hidden;
+  }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .stat-card.orange::before { background: var(--primary); }
+  .stat-card.green::before { background: var(--accent); }
+  .stat-card.gold::before { background: var(--gold); }
+  .stat-card.blue::before { background: #3182CE; }
+  .stat-value { font-size: 32px; font-weight: 700; font-family: 'Playfair Display', serif; margin-bottom: 4px; }
+  .stat-label { font-size: 13px; color: var(--text3); }
+  .stat-icon { position: absolute; top: 20px; right: 20px; font-size: 28px; opacity: 0.15; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .section-title { font-size: 20px; font-weight: 600; }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .recipe-card {
+    background: var(--surface); border-radius: var(--radius-lg); overflow: hidden;
+    border: 1px solid var(--border); transition: var(--transition); cursor: pointer;
+  }
+  .recipe-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .recipe-card-img {
+    height: 160px; display: flex; align-items: center; justify-content: center;
+    font-size: 60px; position: relative;
+  }
+  .recipe-card-body { padding: 16px; }
+  .recipe-card-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+  .recipe-card-meta { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 12px; color: var(--text3); }
+  .meta-item { display: flex; align-items: center; gap: 4px; }
+  .tag {
+    display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 6px;
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .tag-et { background: #FEE2E2; color: #991B1B; }
+  .tag-sebze { background: #DCFCE7; color: #166534; }
+  .tag-tatli { background: #FEF3C7; color: #92400E; }
+  .tag-corba { background: #DBEAFE; color: #1E40AF; }
+  .tag-deniz { background: #F0FDFB; color: #134E4A; }
+  .tag-salata { background: #D1FAE5; color: #065F46; }
+  .rating { display: flex; gap: 2px; }
+  .star { color: #D4A017; font-size: 13px; }
+  .star.empty { color: var(--border); }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th { padding: 11px 14px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+  .data-table td { padding: 13px 14px; font-size: 14px; border-bottom: 1px solid var(--bg2); vertical-align: middle; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--bg); }
+  .table-container { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; }
+  .action-btns { display: flex; gap: 6px; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 580px;
+    max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg);
+  }
+  .modal-header { padding: 24px 24px 0; display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .modal-header h2 { font-size: 20px; }
+  .modal-close { width: 32px; height: 32px; border-radius: 8px; background: var(--bg2); border: none; cursor: pointer; font-size: 18px; color: var(--text3); display: flex; align-items: center; justify-content: center; }
+  .modal-close:hover { background: var(--border); }
+  .modal-body { padding: 0 24px 24px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* AI CHAT */
+  .ai-chat-container { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); display: flex; flex-direction: column; height: 600px; }
+  .ai-chat-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+  .ai-avatar { width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--accent)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .ai-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--accent); }
+  .status-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .ai-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { display: flex; gap: 10px; }
+  .msg.user { flex-direction: row-reverse; }
+  .msg-avatar { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .msg-ai-avatar { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; }
+  .msg-user-avatar { background: var(--bg2); }
+  .msg-bubble { max-width: 75%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.6; }
+  .msg-ai .msg-bubble { background: var(--bg); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+  .msg-user .msg-bubble { background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+  .ai-input { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+  .ai-input input { flex: 1; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; outline: none; background: var(--bg); color: var(--text); }
+  .ai-input input:focus { border-color: var(--primary); background: var(--surface); }
+  .ai-suggestions { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 16px 8px; }
+  .ai-sug-btn { padding: 5px 11px; background: var(--primary-light); color: var(--primary); border-radius: 8px; font-size: 12px; cursor: pointer; border: none; font-family: inherit; transition: var(--transition); }
+  .ai-sug-btn:hover { background: var(--primary); color: #fff; }
+  .typing { display: flex; align-items: center; gap: 4px; }
+  .typing span { width: 6px; height: 6px; background: var(--text3); border-radius: 50%; animation: bounce 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
+
+  /* RATING FORM */
+  .stars-input { display: flex; gap: 4px; }
+  .stars-input span { font-size: 24px; cursor: pointer; color: var(--border); transition: var(--transition); }
+  .stars-input span.active, .stars-input span:hover { color: var(--gold); }
+
+  /* DETAIL */
+  .recipe-detail-hero { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; margin-bottom: 24px; }
+  .recipe-detail-hero-img { height: 200px; display: flex; align-items: center; justify-content: center; font-size: 80px; }
+  .recipe-detail-body { padding: 24px; }
+  .ingredients-list { list-style: none; }
+  .ingredients-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--bg2); font-size: 14px; }
+  .ingredients-list li:last-child { border-bottom: none; }
+  .ing-dot { width: 8px; height: 8px; background: var(--primary); border-radius: 50%; flex-shrink: 0; }
+  .review-card { background: var(--bg); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; }
+  .review-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .review-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--accent-light); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; background: var(--text); color: #fff;
+    padding: 12px 20px; border-radius: 10px; font-size: 14px; z-index: 999;
+    transform: translateY(80px); transition: transform 0.3s ease; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); }
+  .toast.success { background: #276749; }
+  .toast.error { background: #9B2C2C; }
+
+  /* ADMIN PANEL */
+  .admin-tabs { display: flex; gap: 4px; background: var(--bg2); border-radius: 10px; padding: 4px; margin-bottom: 20px; display: inline-flex; }
+  .admin-tab { padding: 8px 18px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text3); transition: var(--transition); }
+  .admin-tab.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .admin-sub { display: none; }
+  .admin-sub.active { display: block; }
+
+  /* PROFILE */
+  .profile-header { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 28px; margin-bottom: 24px; display: flex; align-items: center; gap: 20px; }
+  .profile-avatar-big { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; flex-shrink: 0; }
+  .profile-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .profile-stat { background: var(--bg); border-radius: var(--radius); padding: 14px; text-align: center; }
+  .profile-stat strong { display: block; font-size: 22px; font-weight: 700; font-family: 'Playfair Display', serif; }
+  .profile-stat span { font-size: 12px; color: var(--text3); }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--text3); }
+  .empty-state-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+  .empty-state p { font-size: 14px; }
+
+  /* CATEGORY FILTERS */
+  .category-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .cat-btn { padding: 7px 14px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text2); font-size: 13px; cursor: pointer; font-family: inherit; transition: var(--transition); font-weight: 500; }
+  .cat-btn:hover, .cat-btn.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN ==================== -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">🍽️</div>
+      <div class="login-logo-text">Lezzet<span>Hub</span></div>
+    </div>
+    <p class="login-tagline">Yemek tariflerini keşfet, paylaş ve yapay zeka ile yeni lezzetler öğren.</p>
+
+    <div class="login-tabs">
+      <div class="login-tab active" onclick="switchLoginTab('giris')">Giriş Yap</div>
+      <div class="login-tab" onclick="switchLoginTab('kayit')">Kayıt Ol</div>
+    </div>
+
+    <!-- ===== GİRİŞ ADIM 1: Kullanıcı adı/şifre veya telefon ===== -->
+    <div id="tab-giris">
+      <!-- Adım 1: Yöntem seçimi -->
+      <div id="giris-step1">
+        <div class="form-group">
+          <label>Kullanıcı Adı</label>
+          <input type="text" id="login-user" placeholder="kullanici_adi" onkeydown="if(event.key==='Enter')doLogin()" />
+        </div>
+        <div class="form-group">
+          <label>Şifre</label>
+          <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" />
+        </div>
+        <div class="error-msg" id="login-error">Kullanıcı adı veya şifre hatalı.</div>
+        <button class="btn btn-primary" style="margin-top:8px" onclick="doLogin()">Giriş Yap</button>
+        <div class="social-divider">veya</div>
+        <div class="social-btns">
+          <button class="social-btn" onclick="switchLoginTab('phone')">📱 Telefon ile Giriş</button>
+          <button class="social-btn" onclick="switchLoginTab('email')">✉️ E-posta ile Giriş</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TELEFON GİRİŞ ===== -->
+    <div id="tab-phone" style="display:none">
+      <!-- Adım 1: Telefon numarası -->
+      <div id="phone-step1">
+        <button class="step-back" onclick="switchLoginTab('giris')">← Geri dön</button>
+        <div class="form-group">
+          <label>Telefon Numarası</label>
+          <div class="phone-input-wrap">
+            <span class="phone-prefix">🇹🇷 +90</span>
+            <input type="tel" id="phone-number" placeholder="5XX XXX XX XX" maxlength="13"
+              oninput="formatPhoneInput(this)" onkeydown="if(event.key==='Enter')sendPhoneOTP()" style="flex:1" />
+          </div>
+        </div>
+        <div class="error-msg" id="phone-error"></div>
+        <button class="btn btn-primary" style="margin-top:4px" onclick="sendPhoneOTP()">📲 Doğrulama Kodu Gönder</button>
+      </div>
+      <!-- Adım 2: OTP kodu -->
+      <div id="phone-step2" style="display:none">
+        <button class="step-back" onclick="showPhoneStep(1)">← Telefon numarasını değiştir</button>
+        <p class="otp-info">📱 <strong id="otp-phone-display"></strong> numarasına gönderilen 6 haneli kodu girin.</p>
+        <div class="otp-inputs">
+          <input type="text" class="otp-input" maxlength="1" id="otp0" oninput="otpNext(this,0)" onkeydown="otpKey(event,0)" />
+          <input type="text" class="otp-input" maxlength="1" id="otp1" oninput="otpNext(this,1)" onkeydown="otpKey(event,1)" />
+          <input type="text" class="otp-input" maxlength="1" id="otp2" oninput="otpNext(this,2)" onkeydown="otpKey(event,2)" />
+          <input type="text" class="otp-input" maxlength="1" id="otp3" oninput="otpNext(this,3)" onkeydown="otpKey(event,3)" />
+          <input type="text" class="otp-input" maxlength="1" id="otp4" oninput="otpNext(this,4)" onkeydown="otpKey(event,4)" />
+          <input type="text" class="otp-input" maxlength="1" id="otp5" oninput="otpNext(this,5)" onkeydown="otpKey(event,5)" />
+        </div>
+        <div style="text-align:center;margin-bottom:12px">
+          <span style="font-size:12px;color:var(--text3)">Kod gelmedi mi? </span>
+          <button class="resend-btn" id="resend-btn" onclick="resendOTP()" disabled>Tekrar gönder (<span id="resend-countdown">60</span>s)</button>
+        </div>
+        <div class="error-msg" id="otp-error"></div>
+        <button class="btn btn-primary" onclick="verifyOTP()">✅ Kodu Doğrula</button>
+        <p style="font-size:11px;color:var(--text3);margin-top:10px;text-align:center">Demo: Gerçek SMS gönderilmez. Kod ekranda gösterilir.</p>
+      </div>
+      <!-- Adım 3: Yeni kullanıcı kaydı (ilk kez) -->
+      <div id="phone-step3" style="display:none">
+        <button class="step-back" onclick="showPhoneStep(1)">← Başa dön</button>
+        <p style="font-size:13px;color:var(--accent);margin-bottom:14px;font-weight:600">✅ Telefon doğrulandı! Hesabınızı tamamlayın.</p>
+        <div class="form-group">
+          <label>Ad Soyad</label>
+          <input type="text" id="phone-reg-name" placeholder="Adınız Soyadınız" />
+        </div>
+        <div class="form-group">
+          <label>Kullanıcı Adı</label>
+          <input type="text" id="phone-reg-user" placeholder="kullanici_adi" />
+        </div>
+        <div class="error-msg" id="phone-reg-error"></div>
+        <button class="btn btn-primary" onclick="completePhoneRegister()">🚀 Hesabı Oluştur</button>
+      </div>
+    </div>
+
+    <!-- ===== E-POSTA GİRİŞ ===== -->
+    <div id="tab-email" style="display:none">
+      <div id="email-step1">
+        <button class="step-back" onclick="switchLoginTab('giris')">← Geri dön</button>
+        <div class="form-group">
+          <label>E-posta Adresi</label>
+          <input type="email" id="email-input" placeholder="ornek@mail.com" onkeydown="if(event.key==='Enter')sendEmailCode()" />
+        </div>
+        <div class="error-msg" id="email-error"></div>
+        <button class="btn btn-primary" onclick="sendEmailCode()">✉️ Doğrulama Kodu Gönder</button>
+      </div>
+      <div id="email-step2" style="display:none">
+        <button class="step-back" onclick="showEmailStep(1)">← E-posta adresini değiştir</button>
+        <p class="otp-info">✉️ <strong id="otp-email-display"></strong> adresine kod gönderildi.</p>
+        <div class="otp-inputs">
+          <input type="text" class="otp-input" maxlength="1" id="eotp0" oninput="eotpNext(this,0)" onkeydown="eotpKey(event,0)" />
+          <input type="text" class="otp-input" maxlength="1" id="eotp1" oninput="eotpNext(this,1)" onkeydown="eotpKey(event,1)" />
+          <input type="text" class="otp-input" maxlength="1" id="eotp2" oninput="eotpNext(this,2)" onkeydown="eotpKey(event,2)" />
+          <input type="text" class="otp-input" maxlength="1" id="eotp3" oninput="eotpNext(this,3)" onkeydown="eotpKey(event,3)" />
+          <input type="text" class="otp-input" maxlength="1" id="eotp4" oninput="eotpNext(this,4)" onkeydown="eotpKey(event,4)" />
+          <input type="text" class="otp-input" maxlength="1" id="eotp5" oninput="eotpNext(this,5)" onkeydown="eotpKey(event,5)" />
+        </div>
+        <div class="error-msg" id="eotp-error"></div>
+        <button class="btn btn-primary" onclick="verifyEmailOTP()">✅ Kodu Doğrula</button>
+        <p style="font-size:11px;color:var(--text3);margin-top:10px;text-align:center">Demo: Kod sayfada toast ile gösterilir.</p>
+      </div>
+      <div id="email-step3" style="display:none">
+        <button class="step-back" onclick="showEmailStep(1)">← Başa dön</button>
+        <p style="font-size:13px;color:var(--accent);margin-bottom:14px;font-weight:600">✅ E-posta doğrulandı! Hesabınızı tamamlayın.</p>
+        <div class="form-group">
+          <label>Ad Soyad</label>
+          <input type="text" id="email-reg-name" placeholder="Adınız Soyadınız" />
+        </div>
+        <div class="form-group">
+          <label>Kullanıcı Adı</label>
+          <input type="text" id="email-reg-user" placeholder="kullanici_adi" />
+        </div>
+        <div class="error-msg" id="email-reg-error"></div>
+        <button class="btn btn-primary" onclick="completeEmailRegister()">🚀 Hesabı Oluştur</button>
+      </div>
+    </div>
+
+    <!-- ===== KAYIT OL ===== -->
+    <div id="tab-kayit" style="display:none">
+      <div class="form-group">
+        <label>Ad Soyad</label>
+        <input type="text" id="reg-name" placeholder="Adınız Soyadınız" />
+      </div>
+      <div class="form-group">
+        <label>Kullanıcı Adı</label>
+        <input type="text" id="reg-user" placeholder="kullanici_adi" />
+      </div>
+      <div class="form-group">
+        <label>Şifre</label>
+        <input type="password" id="reg-pass" placeholder="Min 6 karakter" />
+      </div>
+      <div class="error-msg" id="reg-error"></div>
+      <button class="btn btn-primary" style="margin-top:8px" onclick="doRegister()">Hesap Oluştur</button>
+      <div class="social-divider">veya hızlı kayıt</div>
+      <div class="social-btns">
+        <button class="social-btn" onclick="switchLoginTab('phone')">📱 Telefon ile</button>
+        <button class="social-btn" onclick="switchLoginTab('email')">✉️ E-posta ile</button>
+      </div>
+    </div>
+
+    <div class="demo-accounts">
+      <p>🔑 Hızlı Demo Girişi</p>
+      <button class="demo-btn" onclick="quickLogin('admin','admin123')">👑 Admin</button>
+      <button class="demo-btn" onclick="quickLogin('ayse','123456')">👩 Ayşe</button>
+      <button class="demo-btn" onclick="quickLogin('mehmet','123456')">👨 Mehmet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APP ==================== -->
+<div id="app">
+  <div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">🍽️</div>
+        <div class="sidebar-brand-text">Lezzet<span>Hub</span></div>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-avatar" id="sidebar-avatar">A</div>
+        <div class="user-info">
+          <p id="sidebar-name">Kullanıcı</p>
+          <p id="sidebar-username">@kullanici</p>
+        </div>
+        <span class="user-badge" id="sidebar-badge">User</span>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Genel</div>
+        <div class="nav-item active" onclick="goTo('dashboard')">
+          <span class="nav-item-icon">🏠</span> Ana Sayfa
+        </div>
+        <div class="nav-item" onclick="goTo('tarifler')">
+          <span class="nav-item-icon">📖</span> Tarifler
+          <span class="nav-item-badge" id="recipe-count-badge">0</span>
+        </div>
+        <div class="nav-item" onclick="goTo('ai-asistan')">
+          <span class="nav-item-icon">🤖</span> AI Asistan
+        </div>
+
+        <div class="nav-section-title" style="margin-top:8px">Hesabım</div>
+        <div class="nav-item" onclick="goTo('profil')">
+          <span class="nav-item-icon">👤</span> Profilim
+        </div>
+        <div class="nav-item" onclick="goTo('degerlendir')">
+          <span class="nav-item-icon">⭐</span> Değerlendirmelerim
+        </div>
+
+        <div id="admin-nav" style="display:none">
+          <div class="nav-section-title" style="margin-top:8px">Yönetim</div>
+          <div class="nav-item" onclick="goTo('admin')">
+            <span class="nav-item-icon">⚙️</span> Admin Paneli
+          </div>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="doLogout()">🚪 Çıkış Yap</button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+      <div class="topbar">
+        <div class="topbar-title" id="topbar-title">Ana Sayfa</div>
+        <div class="topbar-search">
+          <span>🔍</span>
+          <input type="text" placeholder="Tarif ara..." oninput="searchRecipes(this.value)" id="search-input" />
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Tarif Ekle</button>
+      </div>
+
+      <div class="page-content">
+
+        <!-- ===== DASHBOARD ===== -->
+        <div class="page active" id="page-dashboard">
+          <div class="stats-grid">
+            <div class="stat-card orange">
+              <div class="stat-icon">📖</div>
+              <div class="stat-value" id="stat-toplam">0</div>
+              <div class="stat-label">Toplam Tarif</div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-icon">👥</div>
+              <div class="stat-value" id="stat-kullanici">0</div>
+              <div class="stat-label">Kayıtlı Kullanıcı</div>
+            </div>
+            <div class="stat-card gold">
+              <div class="stat-icon">⭐</div>
+              <div class="stat-value" id="stat-ort">0</div>
+              <div class="stat-label">Ortalama Puan</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-icon">💬</div>
+              <div class="stat-value" id="stat-yorum">0</div>
+              <div class="stat-label">Değerlendirme</div>
+            </div>
+          </div>
+
+          <div class="section-header">
+            <div class="section-title">🔥 Öne Çıkan Tarifler</div>
+            <button class="btn btn-ghost btn-sm" onclick="goTo('tarifler')">Tümünü Gör →</button>
+          </div>
+          <div class="cards-grid" id="featured-recipes"></div>
+        </div>
+
+        <!-- ===== TARİFLER ===== -->
+        <div class="page" id="page-tarifler">
+          <div class="category-filters" id="cat-filters"></div>
+          <div class="cards-grid" id="all-recipes-grid"></div>
+          <div class="empty-state" id="no-results" style="display:none">
+            <div class="empty-state-icon">🔍</div>
+            <p>Arama sonucu bulunamadı.</p>
+          </div>
+        </div>
+
+        <!-- ===== AI ASISTAN ===== -->
+        <div class="page" id="page-ai-asistan">
+          <div style="max-width: 720px;">
+            <div class="ai-chat-container">
+              <div class="ai-chat-header">
+                <div class="ai-avatar">🤖</div>
+                <div>
+                  <div style="font-weight:600; font-size:15px;">LezzetAI Asistan</div>
+                  <div class="ai-status"><span class="status-dot"></span> Çevrimici — Hazır</div>
+                </div>
+              </div>
+              <div class="ai-messages" id="ai-messages">
+                <div class="msg msg-ai">
+                  <div class="msg-avatar msg-ai-avatar">🤖</div>
+                  <div class="msg-bubble">
+                    Merhaba! Ben LezzetAI, yemek konusundaki yardımcınızım. 🍳<br><br>
+                    Size tarif önerisi, malzeme bilgisi, pişirme teknikleri veya besin değerleri hakkında yardımcı olabilirim. Ne öğrenmek istersiniz?
+                  </div>
+                </div>
+              </div>
+              <div class="ai-suggestions">
+                <button class="ai-sug-btn" onclick="sendAISuggestion('Vejetaryen tarif öner')">🥗 Vejetaryen tarif öner</button>
+                <button class="ai-sug-btn" onclick="sendAISuggestion('30 dakikada yapılabilecek kolay yemekler')">⏱️ 30 dk'da yemek</button>
+                <button class="ai-sug-btn" onclick="sendAISuggestion('Kırmızı et yerine ne kullanabilirim?')">🔄 Et alternatifi</button>
+                <button class="ai-sug-btn" onclick="sendAISuggestion('Türk mutfağının temel baharatları nelerdir?')">🌶️ Baharatlar</button>
+              </div>
+              <div class="ai-input">
+                <input type="text" id="ai-input" placeholder="Tarif sor, malzeme sor, ipucu iste..." onkeydown="if(event.key==='Enter') sendAIMessage()" />
+                <button class="btn btn-primary btn-sm" onclick="sendAIMessage()">Gönder</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-profil">
+          <div class="profile-header">
+            <div class="profile-avatar-big avatar-user" id="profile-avatar-big">A</div>
+            <div style="flex:1">
+              <h2 id="profile-name-big" style="font-size:22px; margin-bottom:4px;">İsim</h2>
+              <p style="color:var(--text3); font-size:14px;" id="profile-username-big">@kullanici</p>
+              <p style="color:var(--text3); font-size:13px; margin-top:4px;" id="profile-role-big"></p>
+              <p style="color:var(--text3); font-size:12px; margin-top:4px;" id="profile-phone-big"></p>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="openProfileEdit()">✏️ Düzenle</button>
+          </div>
+          <div class="profile-stats">
+            <div class="profile-stat"><strong id="my-recipe-count">0</strong><span>Tarif Eklendi</span></div>
+            <div class="profile-stat"><strong id="my-review-count">0</strong><span>Değerlendirme</span></div>
+            <div class="profile-stat"><strong id="my-avg-rating">-</strong><span>Ort. Puan</span></div>
+          </div>
+          <div style="margin-top:24px">
+            <div class="section-header"><div class="section-title">Benim Tariflerim</div></div>
+            <div class="cards-grid" id="my-recipes-grid"></div>
+          </div>
+        </div>
+
+        <!-- ===== DEĞERLENDİRMELERİM ===== -->
+        <div class="page" id="page-degerlendir">
+          <div id="my-reviews-list"></div>
+          <div class="empty-state" id="no-reviews">
+            <div class="empty-state-icon">⭐</div>
+            <p>Henüz değerlendirme yapmadınız.</p>
+          </div>
+        </div>
+
+        <!-- ===== ADMIN PANELİ ===== -->
+        <div class="page" id="page-admin">
+          <div class="admin-tabs">
+            <div class="admin-tab active" onclick="adminTab('tarifler')">📖 Tarifler</div>
+            <div class="admin-tab" onclick="adminTab('kullanicilar')">👥 Kullanıcılar</div>
+            <div class="admin-tab" onclick="adminTab('yorumlar')">💬 Yorumlar</div>
+          </div>
+
+          <div class="admin-sub active" id="admin-tarifler">
+            <div class="section-header">
+              <div class="section-title">Tüm Tarifler</div>
+              <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Tarif Ekle</button>
+            </div>
+            <div class="table-container">
+              <table class="data-table" id="admin-recipe-table">
+                <thead><tr><th>Tarif</th><th>Kategori</th><th>Hazırlama Süresi</th><th>Ekleyen</th><th>Puan</th><th>İşlemler</th></tr></thead>
+                <tbody id="admin-recipe-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="admin-sub" id="admin-kullanicilar">
+            <div class="section-header"><div class="section-title">Kullanıcı Listesi</div></div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead><tr><th>ID</th><th>Ad Soyad</th><th>Kullanıcı Adı</th><th>Rol</th><th>Tarif Sayısı</th><th>İşlemler</th></tr></thead>
+                <tbody id="admin-user-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="admin-sub" id="admin-yorumlar">
+            <div class="section-header"><div class="section-title">Tüm Değerlendirmeler</div></div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead><tr><th>Kullanıcı</th><th>Tarif</th><th>Puan</th><th>Yorum</th><th>İşlem</th></tr></thead>
+                <tbody id="admin-review-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /page-content -->
+    </main>
+  </div>
+</div>
+
+<!-- ===== ADD/EDIT RECIPE MODAL ===== -->
+<div class="modal-overlay" id="modal-recipe">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-recipe-title">Yeni Tarif Ekle</h2>
+      <button class="modal-close" onclick="closeModal('modal-recipe')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-recipe-id" />
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tarif Adı *</label>
+          <input type="text" id="r-adi" placeholder="Örn: İzmir Köfte" />
+        </div>
+        <div class="form-group">
+          <label>Kategori *</label>
+          <select id="r-kategori">
+            <option value="">Seçiniz...</option>
+            <option value="Et Yemekleri">🥩 Et Yemekleri</option>
+            <option value="Sebze Yemekleri">🥦 Sebze Yemekleri</option>
+            <option value="Tatlılar">🍮 Tatlılar</option>
+            <option value="Çorbalar">🥣 Çorbalar</option>
+            <option value="Deniz Ürünleri">🐟 Deniz Ürünleri</option>
+            <option value="Salatalar">🥗 Salatalar</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Hazırlama Süresi (dk) *</label>
+          <input type="number" id="r-sure" placeholder="30" min="5" max="360" />
+        </div>
+        <div class="form-group">
+          <label>Porsiyon Sayısı</label>
+          <input type="number" id="r-porsiyon" placeholder="4" min="1" max="20" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Malzemeler * (her satıra bir malzeme yazın)</label>
+        <textarea id="r-malzeme" rows="4" placeholder="500g kıyma&#10;2 adet soğan&#10;Tuz, karabiber"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Tarif Açıklaması *</label>
+        <textarea id="r-aciklama" rows="3" placeholder="Tarifin kısa açıklaması..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Hazırlanış Adımları *</label>
+        <textarea id="r-adimlar" rows="5" placeholder="1. Malzemeleri hazırlayın...&#10;2. ..."></textarea>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-primary" onclick="saveRecipe()">💾 Kaydet</button>
+        <button class="btn btn-ghost" onclick="closeModal('modal-recipe')">İptal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RECIPE DETAIL MODAL ===== -->
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal" style="max-width:700px">
+    <div class="modal-header">
+      <h2 id="detail-title">Tarif Detayı</h2>
+      <button class="modal-close" onclick="closeModal('modal-detail')">✕</button>
+    </div>
+    <div class="modal-body" id="detail-body"></div>
+  </div>
+</div>
+
+<!-- ===== PROFİL DÜZENLE MODAL ===== -->
+<div class="modal-overlay" id="modal-profile-edit">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <h2>Profili Düzenle</h2>
+      <button class="modal-close" onclick="closeModal('modal-profile-edit')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Ad Soyad</label>
+        <input type="text" id="edit-name" />
+      </div>
+      <div class="form-group">
+        <label>Kullanıcı Adı</label>
+        <input type="text" id="edit-username" />
+      </div>
+      <div class="form-group">
+        <label>E-posta (opsiyonel)</label>
+        <input type="email" id="edit-email" placeholder="ornek@mail.com" />
+      </div>
+      <div class="form-group">
+        <label>Telefon (opsiyonel)</label>
+        <input type="tel" id="edit-phone" placeholder="+90 5XX XXX XX XX" />
+      </div>
+      <div class="form-group">
+        <label>Yeni Şifre (değiştirmek istemiyorsanız boş bırakın)</label>
+        <input type="password" id="edit-pass" placeholder="Min 6 karakter" />
+      </div>
+      <div class="error-msg" id="edit-profile-error"></div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-primary" onclick="saveProfile()">💾 Kaydet</button>
+        <button class="btn btn-ghost" onclick="closeModal('modal-profile-edit')">İptal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== VERİ MODELİ ====================
+
+// Kullanıcı sınıfı
+class Kullanici {
+  constructor(id, ad, kullanici_adi, sifre, rol = 'kullanici') {
+    this.kullanici_id = id;
+    this.ad = ad;
+    this.kullanici_adi = kullanici_adi;
+    this.sifre = sifre;
+    this.rol = rol;
+  }
+  tarif_degerlendir(tarif_id, puan, yorum) {
+    const deger = new Degerlendirme(Date.now(), this.kullanici_id, tarif_id, puan, yorum);
+    db.degerlendirmeler.push(deger);
+    return deger;
+  }
+}
+
+// Malzeme sınıfı
+class Malzeme {
+  constructor(malzeme_adi, miktar) {
+    this.malzeme_adi = malzeme_adi;
+    this.miktar = miktar;
+  }
+  toString() { return `${this.miktar} ${this.malzeme_adi}`; }
+}
+
+// Tarif sınıfı
+class Tarif {
+  constructor(id, adi, kategori, sure, ekleyen_id, malzemeler, aciklama, adimlar, porsiyon = 4) {
+    this.tarif_id = id;
+    this.tarif_adi = adi;
+    this.kategori = kategori;
+    this.hazirlama_suresi = sure;
+    this.ekleyen_id = ekleyen_id;
+    this.malzemeler = malzemeler;
+    this.aciklama = aciklama;
+    this.adimlar = adimlar;
+    this.porsiyon = porsiyon;
+    this.olusturma_tarihi = new Date().toISOString();
+  }
+  tarif_ekle() { db.tarifler.push(this); updateBadge(); }
+  tarif_guncelle(adi, kategori, sure, malzemeler, aciklama, adimlar, porsiyon) {
+    this.tarif_adi = adi; this.kategori = kategori;
+    this.hazirlama_suresi = sure; this.malzemeler = malzemeler;
+    this.aciklama = aciklama; this.adimlar = adimlar; this.porsiyon = porsiyon;
+  }
+  get_ort_puan() {
+    const d = db.degerlendirmeler.filter(d => d.tarif_id === this.tarif_id);
+    if (!d.length) return 0;
+    return (d.reduce((s, d) => s + d.puan, 0) / d.length).toFixed(1);
+  }
+  get_degerlendirmeler() {
+    return db.degerlendirmeler.filter(d => d.tarif_id === this.tarif_id);
+  }
+}
+
+// Değerlendirme sınıfı
+class Degerlendirme {
+  constructor(id, kullanici_id, tarif_id, puan, yorum) {
+    this.id = id;
+    this.kullanici_id = kullanici_id;
+    this.tarif_id = tarif_id;
+    this.puan = puan;
+    this.yorum = yorum;
+    this.tarih = new Date().toISOString();
+  }
+}
+
+// ==================== VERİTABANI (in-memory) ====================
+const db = {
+  kullanicilar: [
+    new Kullanici(1, 'Admin Kullanıcı', 'admin', 'admin123', 'admin'),
+    new Kullanici(2, 'Ayşe Kaya', 'ayse', '123456', 'kullanici'),
+    new Kullanici(3, 'Mehmet Demir', 'mehmet', '123456', 'kullanici'),
+    new Kullanici(4, 'Zeynep Yılmaz', 'zeynep', '123456', 'kullanici'),
+  ],
+  tarifler: [],
+  degerlendirmeler: [],
+  nextId: 100
+};
+
+// Başlangıç tarifleri
+const baslangicTarifleri = [
+  { adi: 'İzmir Köfte', kat: 'Et Yemekleri', sure: 40, ekleyen: 2, emoji: '🥩',
+    malzeme: ['500g kıyma','2 adet soğan','3 adet patates','2 adet domates','1 adet biber','Tuz, karabiber'],
+    aciklama: 'Hafif soslu, fırında pişirilen klasik İzmir köfte.',
+    adim: '1. Kıymayı soğanla yoğurun ve köfteler şekillendirin.\n2. Patatesleri haşlayın.\n3. Köfteleri tava da kızartın.\n4. Tüm malzemeleri tepsiye dizin, domates rendeleyip üzerine dökün.\n5. 180°C fırında 35-40 dk pişirin.' },
+  { adi: 'Mercimek Çorbası', kat: 'Çorbalar', sure: 30, ekleyen: 2, emoji: '🥣',
+    malzeme: ['1 su bardağı kırmızı mercimek','1 adet soğan','1 adet havuç','2 yemek kaşığı tereyağı','Tuz, kimyon, kırmızıbiber'],
+    aciklama: 'Sıcacık, kremalı klasik Türk mercimek çorbası.',
+    adim: '1. Soğan ve havucu kavurun.\n2. Mercimek ekleyin, su ile yumuşayana kadar pişirin.\n3. Blenderdan geçirin.\n4. Tereyağında kırmızıbiberi kavurup üzerine dökün.' },
+  { adi: 'Közlenmiş Patlıcan Salatası', kat: 'Salatalar', sure: 25, ekleyen: 3, emoji: '🥗',
+    malzeme: ['3 adet patlıcan','2 diş sarımsak','2 yemek kaşığı zeytinyağı','Limon suyu','Maydanoz'],
+    aciklama: 'Hafif ve lezzetli közlenmiş patlıcan salatası.',
+    adim: '1. Patlıcanları közde veya fırında pişirin.\n2. Kabuklarını soyun, etin incecik doğrayın.\n3. Sarımsak, zeytinyağı, limon suyu ile karıştırın.\n4. Maydanoz ekleyip servis yapın.' },
+  { adi: 'Sütlaç', kat: 'Tatlılar', sure: 60, ekleyen: 4, emoji: '🍮',
+    malzeme: ['1 lt süt','4 yemek kaşığı pirinç','1 su bardağı şeker','2 yemek kaşığı nişasta','Vanilya'],
+    aciklama: 'Soğuk servis edilen geleneksel fırın sütlacı.',
+    adim: '1. Pirinci sütle pişirin.\n2. Şeker ve vanilyayı ekleyin.\n3. Nişastayı az sütle eritip ekleyin, koyulaşana kadar pişirin.\n4. Kaplara dökün, fırında üzeri kızarınca alın, soğutup servis edin.' },
+  { adi: 'Levrek Izgara', kat: 'Deniz Ürünleri', sure: 20, ekleyen: 2, emoji: '🐟',
+    malzeme: ['2 adet levrek','Zeytinyağı','Limon','Tuz, karabiber','Kekik'],
+    aciklama: 'Zeytinyağı ve limonla marine edilmiş ızgara levrek.',
+    adim: '1. Balıkları temizleyin, içini ve dışını karıştırılmış zeytinyağı, limon, tuz ve kekikle marine edin.\n2. 20 dk dinlendirin.\n3. Izgarada her iki taraf 8-10 dk pişirin.' },
+  { adi: 'Ispanaklı Börek', kat: 'Sebze Yemekleri', sure: 50, ekleyen: 3, emoji: '🥦',
+    malzeme: ['500g ıspanak','400g yufka','200g beyaz peynir','1 adet yumurta','Zeytinyağı'],
+    aciklama: 'Peynirli ıspanak harçlı klasik Türk böreği.',
+    adim: '1. Ispanakları buharda pişirin, suyunu sıkın.\n2. Beyaz peynirle karıştırın.\n3. Yufkaları yağlayın, harçla doldurun.\n4. Rulo yapın veya katlayın.\n5. 190°C fırında 30-35 dk pişirin.' },
+];
+
+baslangicTarifleri.forEach((t, i) => {
+  const malzemeler = t.malzeme.map(m => {
+    const parts = m.match(/^([\d\/\.\w]+\s*(?:g|kg|lt|adet|su bardağı|yemek kaşığı|diş)?)\s+(.+)/);
+    return parts ? new Malzeme(parts[2], parts[1]) : new Malzeme(m, '');
+  });
+  const tarif = new Tarif(i+1, t.adi, t.kat, t.sure, t.ekleyen, malzemeler, t.aciklama, t.adim, 4);
+  tarif.emoji = t.emoji;
+  db.tarifler.push(tarif);
+});
+
+// Başlangıç değerlendirmeleri
+const baslangicDeger = [
+  {uid:2,tid:1,p:5,y:'Muhteşem tarif, çok lezzetli oldu!'},{uid:3,tid:1,p:4,y:'Güzeldi ama biraz daha tuz istedi.'},
+  {uid:4,tid:2,p:5,y:'En sevdiğim çorba tarifi!'},{uid:2,tid:3,p:4,y:'Hafif ve sağlıklı, teşekkürler.'},
+  {uid:3,tid:4,p:5,y:'Sütlacı harika oldu!'},{uid:4,tid:5,p:5,y:'Balık çok güzel pişti.'},
+  {uid:2,tid:6,p:4,y:'Börek nefisti, tavsiye ederim.'},{uid:3,tid:2,p:5,y:'Çorbayı çok sevdik.'},
+];
+baslangicDeger.forEach((d,i) => db.degerlendirmeler.push(new Degerlendirme(i+1, d.uid, d.tid, d.p, d.y)));
+
+// ==================== DURUM ====================
+let currentUser = null;
+let currentPage = 'dashboard';
+let activeAdminTab = 'tarifler';
+let editRecipeId = null;
+let selectedRating = 0;
+let ratingTargetId = null;
+let searchFilter = '';
+let categoryFilter = '';
+let aiHistory = [];
+
+// ==================== AUTH ====================
+let currentOTP = '';
+let otpTimer = null;
+let phoneVerified = '';
+let emailVerified = '';
+
+function quickLogin(user, pass) {
+  switchLoginTab('giris');
+  document.getElementById('login-user').value = user;
+  document.getElementById('login-pass').value = pass;
+  doLogin();
+}
+function switchLoginTab(tab) {
+  // tab = 'giris' | 'kayit' | 'phone' | 'email'
+  ['giris','kayit','phone','email'].forEach(t => {
+    const el = document.getElementById('tab-' + t);
+    if (el) el.style.display = 'none';
+  });
+  document.querySelectorAll('.login-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&(tab==='giris'||tab==='phone'||tab==='email'))||(i===1&&tab==='kayit')));
+  const target = document.getElementById('tab-' + tab);
+  if (target) target.style.display = '';
+}
+
+// ========== TELEFON OTP ==========
+function formatPhoneInput(input) {
+  let v = input.value.replace(/\D/g, '').slice(0, 10);
+  let formatted = '';
+  if (v.length > 0) formatted = v.slice(0, 3);
+  if (v.length > 3) formatted += ' ' + v.slice(3, 6);
+  if (v.length > 6) formatted += ' ' + v.slice(6, 8);
+  if (v.length > 8) formatted += ' ' + v.slice(8, 10);
+  input.value = formatted;
+}
+function showPhoneStep(n) {
+  [1,2,3].forEach(i => document.getElementById('phone-step'+i).style.display = i===n ? '' : 'none');
+}
+function sendPhoneOTP() {
+  const raw = document.getElementById('phone-number').value.replace(/\s/g,'');
+  const err = document.getElementById('phone-error');
+  if (raw.length < 10) { err.textContent='Geçerli bir telefon numarası girin.'; err.style.display='block'; return; }
+  err.style.display = 'none';
+  currentOTP = Math.floor(100000 + Math.random() * 900000).toString();
+  document.getElementById('otp-phone-display').textContent = '+90 ' + raw;
+  showToastLogin(`📱 Demo Kod: ${currentOTP}`, 'info');
+  showPhoneStep(2);
+  startOTPCountdown();
+  document.getElementById('otp0').focus();
+}
+function startOTPCountdown() {
+  let secs = 60;
+  const resendBtn = document.getElementById('resend-btn');
+  const countdown = document.getElementById('resend-countdown');
+  resendBtn.disabled = true;
+  countdown.textContent = secs;
+  if (otpTimer) clearInterval(otpTimer);
+  otpTimer = setInterval(() => {
+    secs--;
+    countdown.textContent = secs;
+    if (secs <= 0) {
+      clearInterval(otpTimer);
+      resendBtn.disabled = false;
+      resendBtn.textContent = 'Tekrar gönder';
+    }
+  }, 1000);
+}
+function resendOTP() {
+  currentOTP = Math.floor(100000 + Math.random() * 900000).toString();
+  showToastLogin(`📱 Yeni Demo Kod: ${currentOTP}`, 'info');
+  startOTPCountdown();
+}
+function otpNext(el, idx) {
+  el.value = el.value.replace(/\D/g,'').slice(-1);
+  if (el.value && idx < 5) document.getElementById('otp'+(idx+1)).focus();
+  if (idx === 5 && el.value) verifyOTP();
+}
+function otpKey(e, idx) {
+  if (e.key === 'Backspace' && !e.target.value && idx > 0) document.getElementById('otp'+(idx-1)).focus();
+}
+function verifyOTP() {
+  const entered = [0,1,2,3,4,5].map(i=>document.getElementById('otp'+i).value).join('');
+  const err = document.getElementById('otp-error');
+  if (entered.length < 6) { err.textContent='6 haneli kodu eksiksiz girin.'; err.style.display='block'; return; }
+  if (entered !== currentOTP) { err.textContent='Kod hatalı. Lütfen tekrar deneyin.'; err.style.display='block'; [0,1,2,3,4,5].forEach(i=>{document.getElementById('otp'+i).value='';});document.getElementById('otp0').focus(); return; }
+  err.style.display = 'none';
+  clearInterval(otpTimer);
+  const rawPhone = document.getElementById('phone-number').value.replace(/\s/g,'');
+  phoneVerified = '+90' + rawPhone;
+  // Var olan bir kullanıcı mı kontrol et (telefon alanı varsa)
+  const existingUser = db.kullanicilar.find(u => u.telefon === phoneVerified);
+  if (existingUser) {
+    currentUser = existingUser;
+    startApp();
+  } else {
+    showPhoneStep(3);
+  }
+}
+function completePhoneRegister() {
+  const name = document.getElementById('phone-reg-name').value.trim();
+  const user = document.getElementById('phone-reg-user').value.trim();
+  const err = document.getElementById('phone-reg-error');
+  if (!name || !user) { err.textContent='Ad ve kullanıcı adı gerekli.'; err.style.display='block'; return; }
+  if (db.kullanicilar.find(k => k.kullanici_adi === user)) { err.textContent='Bu kullanıcı adı alınmış.'; err.style.display='block'; return; }
+  err.style.display = 'none';
+  const newId = db.kullanicilar.length + 1;
+  const k = new Kullanici(newId, name, user, '', 'kullanici');
+  k.telefon = phoneVerified;
+  db.kullanicilar.push(k);
+  currentUser = k;
+  startApp();
+}
+
+// ========== E-POSTA OTP ==========
+let emailOTP = '';
+function showEmailStep(n) {
+  [1,2,3].forEach(i => document.getElementById('email-step'+i).style.display = i===n ? '' : 'none');
+}
+function sendEmailCode() {
+  const email = document.getElementById('email-input').value.trim();
+  const err = document.getElementById('email-error');
+  if (!email || !email.includes('@')) { err.textContent='Geçerli bir e-posta girin.'; err.style.display='block'; return; }
+  err.style.display = 'none';
+  emailOTP = Math.floor(100000 + Math.random() * 900000).toString();
+  document.getElementById('otp-email-display').textContent = email;
+  showToastLogin(`✉️ Demo Kod: ${emailOTP}`, 'info');
+  showEmailStep(2);
+  document.getElementById('eotp0').focus();
+}
+function eotpNext(el, idx) {
+  el.value = el.value.replace(/\D/g,'').slice(-1);
+  if (el.value && idx < 5) document.getElementById('eotp'+(idx+1)).focus();
+  if (idx === 5 && el.value) verifyEmailOTP();
+}
+function eotpKey(e, idx) {
+  if (e.key === 'Backspace' && !e.target.value && idx > 0) document.getElementById('eotp'+(idx-1)).focus();
+}
+function verifyEmailOTP() {
+  const entered = [0,1,2,3,4,5].map(i=>document.getElementById('eotp'+i).value).join('');
+  const err = document.getElementById('eotp-error');
+  if (entered.length < 6) { err.textContent='6 haneli kodu eksiksiz girin.'; err.style.display='block'; return; }
+  if (entered !== emailOTP) { err.textContent='Kod hatalı. Lütfen tekrar deneyin.'; err.style.display='block'; [0,1,2,3,4,5].forEach(i=>{document.getElementById('eotp'+i).value='';});document.getElementById('eotp0').focus(); return; }
+  err.style.display = 'none';
+  const emailVal = document.getElementById('email-input').value.trim();
+  emailVerified = emailVal;
+  const existingUser = db.kullanicilar.find(u => u.email === emailVal);
+  if (existingUser) { currentUser = existingUser; startApp(); }
+  else showEmailStep(3);
+}
+function completeEmailRegister() {
+  const name = document.getElementById('email-reg-name').value.trim();
+  const user = document.getElementById('email-reg-user').value.trim();
+  const err = document.getElementById('email-reg-error');
+  if (!name || !user) { err.textContent='Ad ve kullanıcı adı gerekli.'; err.style.display='block'; return; }
+  if (db.kullanicilar.find(k => k.kullanici_adi === user)) { err.textContent='Bu kullanıcı adı alınmış.'; err.style.display='block'; return; }
+  err.style.display = 'none';
+  const newId = db.kullanicilar.length + 1;
+  const k = new Kullanici(newId, name, user, '', 'kullanici');
+  k.email = emailVerified;
+  db.kullanicilar.push(k);
+  currentUser = k;
+  startApp();
+}
+
+function showToastLogin(msg, type='success') {
+  let el = document.getElementById('login-toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'login-toast';
+    el.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#1A0A02;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;z-index:9999;transform:translateY(80px);transition:transform 0.3s ease;font-family:DM Sans,sans-serif;max-width:280px;line-height:1.4';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.transform = 'translateY(0)';
+  setTimeout(() => { el.style.transform = 'translateY(80px)'; }, 5000);
+}
+
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const found = db.kullanicilar.find(k => k.kullanici_adi === u && k.sifre === p);
+  if (!found) { document.getElementById('login-error').style.display = 'block'; return; }
+  document.getElementById('login-error').style.display = 'none';
+  currentUser = found;
+  startApp();
+}
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const user = document.getElementById('reg-user').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const err = document.getElementById('reg-error');
+  if (!name || !user || !pass) { err.textContent = 'Tüm alanları doldurun.'; err.style.display='block'; return; }
+  if (pass.length < 6) { err.textContent = 'Şifre en az 6 karakter olmalı.'; err.style.display='block'; return; }
+  if (db.kullanicilar.find(k => k.kullanici_adi === user)) { err.textContent = 'Bu kullanıcı adı alınmış.'; err.style.display='block'; return; }
+  err.style.display = 'none';
+  const newId = db.kullanicilar.length + 1;
+  const k = new Kullanici(newId, name, user, pass, 'kullanici');
+  db.kullanicilar.push(k);
+  currentUser = k;
+  startApp();
+}
+function doLogout() {
+  currentUser = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  aiHistory = [];
+}
+function startApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  // Sidebar kullanıcı bilgisi
+  const initials = currentUser.ad.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('sidebar-avatar').textContent = initials;
+  document.getElementById('sidebar-avatar').className = `user-avatar ${currentUser.rol==='admin'?'avatar-admin':'avatar-user'}`;
+  document.getElementById('sidebar-name').textContent = currentUser.ad;
+  document.getElementById('sidebar-username').textContent = '@' + currentUser.kullanici_adi;
+  document.getElementById('sidebar-badge').textContent = currentUser.rol === 'admin' ? '👑 Admin' : '👤 Üye';
+  document.getElementById('sidebar-badge').className = `user-badge ${currentUser.rol==='admin'?'badge-admin':'badge-user'}`;
+  document.getElementById('admin-nav').style.display = currentUser.rol === 'admin' ? '' : 'none';
+  updateBadge();
+  goTo('dashboard');
+}
+
+// ==================== NAVİGASYON ====================
+const pageTitles = { dashboard:'Ana Sayfa', tarifler:'Tarifler', 'ai-asistan':'AI Asistan', profil:'Profilim', degerlendir:'Değerlendirmelerim', admin:'Admin Paneli' };
+function goTo(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => { if (n.textContent.toLowerCase().includes(pageTitles[page]?.split(' ')[0]?.toLowerCase()||'')) n.classList.add('active'); });
+  document.getElementById('topbar-title').textContent = pageTitles[page] || page;
+  renderPage(page);
+}
+function renderPage(p) {
+  if (p==='dashboard') renderDashboard();
+  else if (p==='tarifler') renderTarifler();
+  else if (p==='profil') renderProfil();
+  else if (p==='degerlendir') renderDegerlendir();
+  else if (p==='admin') renderAdmin();
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard() {
+  document.getElementById('stat-toplam').textContent = db.tarifler.length;
+  document.getElementById('stat-kullanici').textContent = db.kullanicilar.length;
+  const ortalama = db.tarifler.length ? (db.tarifler.reduce((s,t)=>s+parseFloat(t.get_ort_puan()||0),0)/db.tarifler.length).toFixed(1) : '0';
+  document.getElementById('stat-ort').textContent = ortalama;
+  document.getElementById('stat-yorum').textContent = db.degerlendirmeler.length;
+  const sorted = [...db.tarifler].sort((a,b)=>parseFloat(b.get_ort_puan())-parseFloat(a.get_ort_puan())).slice(0,3);
+  document.getElementById('featured-recipes').innerHTML = sorted.map(t => recipeCardHTML(t)).join('');
+}
+
+// ==================== TARİFLER ====================
+function updateBadge() {
+  document.getElementById('recipe-count-badge').textContent = db.tarifler.length;
+}
+function renderTarifler(filter = '') {
+  const cats = ['Tümü', ...new Set(db.tarifler.map(t=>t.kategori))];
+  document.getElementById('cat-filters').innerHTML = cats.map(c =>
+    `<button class="cat-btn ${(c==='Tümü'&&!categoryFilter)||(c===categoryFilter)?'active':''}" onclick="setCatFilter('${c}')">${c}</button>`
+  ).join('');
+  let list = db.tarifler;
+  if (categoryFilter) list = list.filter(t => t.kategori === categoryFilter);
+  if (searchFilter) list = list.filter(t => t.tarif_adi.toLowerCase().includes(searchFilter) || t.kategori.toLowerCase().includes(searchFilter));
+  document.getElementById('all-recipes-grid').innerHTML = list.map(t => recipeCardHTML(t)).join('');
+  document.getElementById('no-results').style.display = list.length ? 'none' : '';
+}
+function setCatFilter(cat) {
+  categoryFilter = cat === 'Tümü' ? '' : cat;
+  renderTarifler();
+}
+function searchRecipes(val) {
+  searchFilter = val.toLowerCase();
+  if (currentPage === 'tarifler') renderTarifler();
+}
+
+function recipeCardHTML(t) {
+  const user = db.kullanicilar.find(u=>u.kullanici_id===t.ekleyen_id);
+  const puan = t.get_ort_puan();
+  const stars = starsHTML(puan);
+  const kat = t.kategori;
+  let tagClass = 'tag-et';
+  if (kat.includes('Sebze')) tagClass='tag-sebze';
+  else if (kat.includes('Tatlı')) tagClass='tag-tatli';
+  else if (kat.includes('Çorba')) tagClass='tag-corba';
+  else if (kat.includes('Deniz')) tagClass='tag-deniz';
+  else if (kat.includes('Salata')) tagClass='tag-salata';
+  const bgColors = {'Et Yemekleri':'#FEE2E2','Çorbalar':'#DBEAFE','Tatlılar':'#FEF3C7','Sebze Yemekleri':'#DCFCE7','Deniz Ürünleri':'#F0FDFB','Salatalar':'#D1FAE5'};
+  const bg = bgColors[kat] || '#F5F5F5';
+  return `<div class="recipe-card" onclick="showDetail(${t.tarif_id})">
+    <div class="recipe-card-img" style="background:${bg}">${t.emoji || '🍽️'}</div>
+    <div class="recipe-card-body">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div class="recipe-card-title">${t.tarif_adi}</div>
+        <span class="tag ${tagClass}">${kat.split(' ')[0]}</span>
+      </div>
+      <p style="font-size:12px;color:var(--text3);margin-top:6px;line-height:1.4">${t.aciklama}</p>
+      <div class="recipe-card-meta">
+        <span class="meta-item">⏱️ ${t.hazirlama_suresi} dk</span>
+        <span class="meta-item">👤 ${user?.ad?.split(' ')[0] || 'Bilinmiyor'}</span>
+        <span class="meta-item">${stars} ${puan>0?puan:''}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function starsHTML(puan) {
+  let html = '<span class="rating">';
+  for (let i=1;i<=5;i++) html += `<span class="star ${i<=Math.round(puan)?'':'empty'}">★</span>`;
+  html += '</span>';
+  return html;
+}
+
+// ==================== DETAIL ====================
+function showDetail(id) {
+  const t = db.tarifler.find(t=>t.tarif_id===id);
+  if (!t) return;
+  const user = db.kullanicilar.find(u=>u.kullanici_id===t.ekleyen_id);
+  const degerler = t.get_degerlendirmeler();
+  const puan = t.get_ort_puan();
+  const canEdit = currentUser.kullanici_id === t.ekleyen_id || currentUser.rol === 'admin';
+  const hasReviewed = degerler.find(d=>d.kullanici_id===currentUser.kullanici_id);
+
+  const bgColors = {'Et Yemekleri':'#FEE2E2','Çorbalar':'#DBEAFE','Tatlılar':'#FEF3C7','Sebze Yemekleri':'#DCFCE7','Deniz Ürünleri':'#F0FDFB','Salatalar':'#D1FAE5'};
+  const bg = bgColors[t.kategori] || '#F5F5F5';
+
+  let reviewsHTML = degerler.length ? degerler.map(d=>{
+    const du = db.kullanicilar.find(u=>u.kullanici_id===d.kullanici_id);
+    const initials = (du?.ad||'?').split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+    return `<div class="review-card">
+      <div class="review-header">
+        <div class="review-avatar">${initials}</div>
+        <strong style="font-size:13px">${du?.ad||'Bilinmiyor'}</strong>
+        <span class="rating" style="margin-left:4px">${starsHTML(d.puan)}</span>
+        ${(currentUser.kullanici_id===d.kullanici_id||currentUser.rol==='admin')?`<button class="btn btn-sm" style="margin-left:auto;background:#FEE2E2;color:#991B1B;border:none" onclick="deleteReview(${d.id})">Sil</button>`:''}
+      </div>
+      <p style="font-size:13px;color:var(--text2)">${d.yorum}</p>
+    </div>`;
+  }).join('') : '<p style="font-size:13px;color:var(--text3)">Henüz değerlendirme yok.</p>';
+
+  let reviewFormHTML = !hasReviewed ? `
+    <div style="background:var(--primary-light);border-radius:10px;padding:16px;margin-top:12px">
+      <p style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--primary)">⭐ Değerlendirme Yap</p>
+      <div class="stars-input" id="star-input" style="margin-bottom:10px">
+        <span onclick="setRating(1,${id})">★</span><span onclick="setRating(2,${id})">★</span>
+        <span onclick="setRating(3,${id})">★</span><span onclick="setRating(4,${id})">★</span><span onclick="setRating(5,${id})">★</span>
+      </div>
+      <textarea id="review-text" rows="2" style="width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;margin-bottom:8px;resize:none;background:white;color:var(--text)" placeholder="Yorumunuz..."></textarea>
+      <button class="btn btn-primary btn-sm" onclick="submitReview(${id})">Gönder</button>
+    </div>` : '<p style="font-size:13px;color:var(--accent);margin-top:8px">✅ Bu tarifi değerlendirdiniz.</p>';
+
+  document.getElementById('detail-title').textContent = t.tarif_adi;
+  document.getElementById('detail-body').innerHTML = `
+    <div style="background:${bg};border-radius:12px;height:140px;display:flex;align-items:center;justify-content:center;font-size:64px;margin-bottom:20px">${t.emoji||'🍽️'}</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+      <span style="background:var(--bg2);padding:5px 12px;border-radius:8px;font-size:13px">📂 ${t.kategori}</span>
+      <span style="background:var(--bg2);padding:5px 12px;border-radius:8px;font-size:13px">⏱️ ${t.hazirlama_suresi} dk</span>
+      <span style="background:var(--bg2);padding:5px 12px;border-radius:8px;font-size:13px">🍽️ ${t.porsiyon} porsiyon</span>
+      <span style="background:var(--bg2);padding:5px 12px;border-radius:8px;font-size:13px">${starsHTML(puan)} ${puan>0?puan:'Puansız'}</span>
+    </div>
+    ${canEdit?`<div style="display:flex;gap:8px;margin-bottom:16px"><button class="btn btn-ghost btn-sm" onclick="openEditModal(${t.tarif_id});closeModal('modal-detail')">✏️ Düzenle</button><button class="btn btn-danger btn-sm" onclick="deleteRecipe(${t.tarif_id})">🗑️ Sil</button></div>`:''}
+    <h3 style="font-size:15px;margin-bottom:10px">🥘 Malzemeler</h3>
+    <ul class="ingredients-list">${t.malzemeler.map(m=>`<li><span class="ing-dot"></span>${m.miktar} ${m.malzeme_adi}</li>`).join('')}</ul>
+    <h3 style="font-size:15px;margin:16px 0 10px">📋 Hazırlanışı</h3>
+    <div style="font-size:14px;line-height:1.8;color:var(--text2);white-space:pre-line">${t.adimlar}</div>
+    <h3 style="font-size:15px;margin:16px 0 10px">💬 Değerlendirmeler (${degerler.length})</h3>
+    ${reviewsHTML}
+    ${reviewFormHTML}
+  `;
+  selectedRating = 0;
+  ratingTargetId = id;
+  document.getElementById('modal-detail').classList.add('open');
+}
+
+function setRating(r, tid) {
+  selectedRating = r;
+  const stars = document.querySelectorAll('#star-input span');
+  stars.forEach((s,i) => s.classList.toggle('active', i<r));
+}
+function submitReview(tid) {
+  if (!selectedRating) { showToast('Lütfen puan seçin.','error'); return; }
+  const yorum = document.getElementById('review-text').value.trim();
+  if (!yorum) { showToast('Lütfen yorum yazın.','error'); return; }
+  currentUser.tarif_degerlendir(tid, selectedRating, yorum);
+  showToast('Değerlendirmeniz kaydedildi!', 'success');
+  closeModal('modal-detail');
+  showDetail(tid);
+}
+function deleteReview(id) {
+  db.degerlendirmeler = db.degerlendirmeler.filter(d=>d.id!==id);
+  showToast('Yorum silindi.','success');
+  closeModal('modal-detail');
+  if (ratingTargetId) showDetail(ratingTargetId);
+}
+
+// ==================== TARIF EKLEME/DÜZENLEME ====================
+function openAddModal() {
+  editRecipeId = null;
+  document.getElementById('modal-recipe-title').textContent = 'Yeni Tarif Ekle';
+  ['r-adi','r-malzeme','r-aciklama','r-adimlar'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('r-kategori').value = '';
+  document.getElementById('r-sure').value = '';
+  document.getElementById('r-porsiyon').value = '4';
+  document.getElementById('modal-recipe').classList.add('open');
+}
+function openEditModal(id) {
+  const t = db.tarifler.find(t=>t.tarif_id===id);
+  if (!t) return;
+  editRecipeId = id;
+  document.getElementById('modal-recipe-title').textContent = 'Tarifi Düzenle';
+  document.getElementById('r-adi').value = t.tarif_adi;
+  document.getElementById('r-kategori').value = t.kategori;
+  document.getElementById('r-sure').value = t.hazirlama_suresi;
+  document.getElementById('r-porsiyon').value = t.porsiyon;
+  document.getElementById('r-malzeme').value = t.malzemeler.map(m=>m.miktar+' '+m.malzeme_adi).join('\n');
+  document.getElementById('r-aciklama').value = t.aciklama;
+  document.getElementById('r-adimlar').value = t.adimlar;
+  document.getElementById('modal-recipe').classList.add('open');
+}
+const emojiMap = {'Et Yemekleri':'🥩','Çorbalar':'🥣','Tatlılar':'🍮','Sebze Yemekleri':'🥦','Deniz Ürünleri':'🐟','Salatalar':'🥗'};
+function saveRecipe() {
+  const adi = document.getElementById('r-adi').value.trim();
+  const kat = document.getElementById('r-kategori').value;
+  const sure = parseInt(document.getElementById('r-sure').value);
+  const porsiyon = parseInt(document.getElementById('r-porsiyon').value)||4;
+  const malzemeText = document.getElementById('r-malzeme').value.trim();
+  const aciklama = document.getElementById('r-aciklama').value.trim();
+  const adimlar = document.getElementById('r-adimlar').value.trim();
+  if (!adi||!kat||!sure||!malzemeText||!aciklama||!adimlar) { showToast('Tüm zorunlu alanları doldurun!','error'); return; }
+  const malzemeler = malzemeText.split('\n').filter(Boolean).map(m => {
+    const parts = m.match(/^([\d\/\.\w\s]+?(?:g|kg|lt|adet|su bardağı|yemek kaşığı|diş|tane)?)\s+(.+)/);
+    return parts ? new Malzeme(parts[2].trim(), parts[1].trim()) : new Malzeme(m, '');
+  });
+  if (editRecipeId) {
+    const t = db.tarifler.find(t=>t.tarif_id===editRecipeId);
+    if (t) { t.tarif_guncelle(adi,kat,sure,malzemeler,aciklama,adimlar,porsiyon); t.emoji = emojiMap[kat]||'🍽️'; }
+    showToast('Tarif güncellendi!','success');
+  } else {
+    const id = ++db.nextId;
+    const t = new Tarif(id, adi, kat, sure, currentUser.kullanici_id, malzemeler, aciklama, adimlar, porsiyon);
+    t.emoji = emojiMap[kat]||'🍽️';
+    t.tarif_ekle();
+    showToast('Tarif eklendi!','success');
+  }
+  closeModal('modal-recipe');
+  renderPage(currentPage);
+  updateBadge();
+}
+function deleteRecipe(id) {
+  if (!confirm('Bu tarifi silmek istediğinizden emin misiniz?')) return;
+  db.tarifler = db.tarifler.filter(t=>t.tarif_id!==id);
+  db.degerlendirmeler = db.degerlendirmeler.filter(d=>d.tarif_id!==id);
+  closeModal('modal-detail');
+  showToast('Tarif silindi.','success');
+  renderPage(currentPage);
+  updateBadge();
+}
+
+// ==================== PROFİL ====================
+function renderProfil() {
+  const u = currentUser;
+  const initials = u.ad.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('profile-avatar-big').textContent = initials;
+  document.getElementById('profile-avatar-big').className = `profile-avatar-big ${u.rol==='admin'?'avatar-admin':'avatar-user'}`;
+  document.getElementById('profile-name-big').textContent = u.ad;
+  document.getElementById('profile-username-big').textContent = '@' + u.kullanici_adi;
+  document.getElementById('profile-role-big').textContent = u.rol === 'admin' ? '👑 Yönetici' : '👤 Üye';
+  const phoneEl = document.getElementById('profile-phone-big');
+  if (phoneEl) {
+    const info = [];
+    if (u.telefon) info.push('📱 ' + u.telefon);
+    if (u.email) info.push('✉️ ' + u.email);
+    phoneEl.textContent = info.join(' · ');
+  }
+  const myRecipes = db.tarifler.filter(t=>t.ekleyen_id===u.kullanici_id);
+  const myReviews = db.degerlendirmeler.filter(d=>d.kullanici_id===u.kullanici_id);
+  const avgRating = myReviews.length ? (myReviews.reduce((s,d)=>s+d.puan,0)/myReviews.length).toFixed(1) : '-';
+  document.getElementById('my-recipe-count').textContent = myRecipes.length;
+  document.getElementById('my-review-count').textContent = myReviews.length;
+  document.getElementById('my-avg-rating').textContent = avgRating;
+  document.getElementById('my-recipes-grid').innerHTML = myRecipes.length
+    ? myRecipes.map(t=>recipeCardHTML(t)).join('')
+    : '<div class="empty-state"><div class="empty-state-icon">📖</div><p>Henüz tarif eklemediniz.</p></div>';
+}
+
+function openProfileEdit() {
+  document.getElementById('edit-name').value = currentUser.ad;
+  document.getElementById('edit-username').value = currentUser.kullanici_adi;
+  document.getElementById('edit-email').value = currentUser.email || '';
+  document.getElementById('edit-phone').value = currentUser.telefon || '';
+  document.getElementById('edit-pass').value = '';
+  document.getElementById('edit-profile-error').style.display = 'none';
+  document.getElementById('modal-profile-edit').classList.add('open');
+}
+function saveProfile() {
+  const name = document.getElementById('edit-name').value.trim();
+  const user = document.getElementById('edit-username').value.trim();
+  const email = document.getElementById('edit-email').value.trim();
+  const phone = document.getElementById('edit-phone').value.trim();
+  const pass = document.getElementById('edit-pass').value;
+  const err = document.getElementById('edit-profile-error');
+  if (!name || !user) { err.textContent='Ad ve kullanıcı adı gerekli.'; err.style.display='block'; return; }
+  if (user !== currentUser.kullanici_adi && db.kullanicilar.find(k=>k.kullanici_adi===user&&k.kullanici_id!==currentUser.kullanici_id)) {
+    err.textContent='Bu kullanıcı adı alınmış.'; err.style.display='block'; return;
+  }
+  if (pass && pass.length < 6) { err.textContent='Şifre en az 6 karakter olmalı.'; err.style.display='block'; return; }
+  currentUser.ad = name;
+  currentUser.kullanici_adi = user;
+  if (email) currentUser.email = email;
+  if (phone) currentUser.telefon = phone;
+  if (pass) currentUser.sifre = pass;
+  closeModal('modal-profile-edit');
+  showToast('Profil güncellendi!', 'success');
+  // Sidebar güncelle
+  const initials = currentUser.ad.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('sidebar-avatar').textContent = initials;
+  document.getElementById('sidebar-name').textContent = currentUser.ad;
+  document.getElementById('sidebar-username').textContent = '@' + currentUser.kullanici_adi;
+  renderProfil();
+}
+
+
+function renderDegerlendir() {
+  const myRevs = db.degerlendirmeler.filter(d=>d.kullanici_id===currentUser.kullanici_id);
+  document.getElementById('no-reviews').style.display = myRevs.length ? 'none' : '';
+  document.getElementById('my-reviews-list').innerHTML = myRevs.map(d=>{
+    const t = db.tarifler.find(t=>t.tarif_id===d.tarif_id);
+    return `<div class="table-container" style="margin-bottom:10px;padding:16px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-size:28px">${t?.emoji||'🍽️'}</span>
+        <div style="flex:1">
+          <strong style="font-size:14px">${t?.tarif_adi||'Silinmiş Tarif'}</strong>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:4px">${starsHTML(d.puan)} <span style="font-size:12px;color:var(--text3)">${d.puan}/5</span></div>
+          <p style="font-size:13px;color:var(--text2);margin-top:4px">${d.yorum}</p>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="deleteReview(${d.id});goTo('degerlendir')">Sil</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ==================== ADMIN ====================
+function adminTab(tab) {
+  activeAdminTab = tab;
+  document.querySelectorAll('.admin-tab').forEach((t,i)=>t.classList.toggle('active',['tarifler','kullanicilar','yorumlar'][i]===tab));
+  document.querySelectorAll('.admin-sub').forEach((s,i)=>s.classList.toggle('active',['admin-tarifler','admin-kullanicilar','admin-yorumlar'][i]==='admin-'+tab));
+  renderAdmin();
+}
+function renderAdmin() {
+  // Tarifler tablosu
+  document.getElementById('admin-recipe-tbody').innerHTML = db.tarifler.map(t=>{
+    const user = db.kullanicilar.find(u=>u.kullanici_id===t.ekleyen_id);
+    return `<tr>
+      <td><strong>${t.tarif_adi}</strong></td>
+      <td>${t.kategori}</td>
+      <td>${t.hazirlama_suresi} dk</td>
+      <td>${user?.ad||'-'}</td>
+      <td>${starsHTML(t.get_ort_puan())} ${t.get_ort_puan()>0?t.get_ort_puan():'-'}</td>
+      <td><div class="action-btns">
+        <button class="btn btn-ghost btn-sm" onclick="openEditModal(${t.tarif_id})">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteRecipe(${t.tarif_id})">🗑️</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  // Kullanıcılar tablosu
+  document.getElementById('admin-user-tbody').innerHTML = db.kullanicilar.map(u=>{
+    const count = db.tarifler.filter(t=>t.ekleyen_id===u.kullanici_id).length;
+    return `<tr>
+      <td>#${u.kullanici_id}</td>
+      <td>${u.ad}</td>
+      <td>@${u.kullanici_adi}</td>
+      <td><span style="padding:3px 8px;border-radius:6px;font-size:12px;background:${u.rol==='admin'?'#FEE2E2':'#DCFCE7'};color:${u.rol==='admin'?'#991B1B':'#166534'}">${u.rol}</span></td>
+      <td>${count}</td>
+      <td>${u.kullanici_id!==currentUser.kullanici_id?`<button class="btn btn-danger btn-sm" onclick="adminDeleteUser(${u.kullanici_id})">Sil</button>`:'-'}</td>
+    </tr>`;
+  }).join('');
+  // Yorumlar tablosu
+  document.getElementById('admin-review-tbody').innerHTML = db.degerlendirmeler.map(d=>{
+    const u = db.kullanicilar.find(u=>u.kullanici_id===d.kullanici_id);
+    const t = db.tarifler.find(t=>t.tarif_id===d.tarif_id);
+    return `<tr>
+      <td>${u?.ad||'-'}</td>
+      <td>${t?.tarif_adi||'Silinmiş'}</td>
+      <td>${starsHTML(d.puan)}</td>
+      <td style="max-width:200px">${d.yorum}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteReview(${d.id});renderAdmin()">Sil</button></td>
+    </tr>`;
+  }).join('');
+}
+function adminDeleteUser(id) {
+  if (!confirm('Kullanıcıyı silmek istediğinizden emin misiniz?')) return;
+  db.kullanicilar = db.kullanicilar.filter(u=>u.kullanici_id!==id);
+  showToast('Kullanıcı silindi.','success');
+  renderAdmin();
+}
+
+// ==================== AI ASISTAN ====================
+const AI_SYSTEM_PROMPT = `Sen LezzetAI adında bir yemek asistanısın. Türk mutfağı ve genel mutfak konularında yardımcı oluyorsun. 
+Kısa, pratik ve samimi yanıtlar veriyorsun. Tarif önerisi, malzeme bilgisi, pişirme teknikleri, besin değerleri gibi konularda yardımcı olabilirsin. 
+Türkçe yanıt ver. Emoji kullanabilirsin. Çok uzun yanıtlar verme, 3-4 paragrafı geçme.`;
+
+// ==================== AKILLI TARİF ASİSTANI (API gerektirmez) ====================
+const TARIF_BILGISI = {
+  keywords: {
+    vejetaryen: ['Ispanaklı Börek','Mercimek Çorbası','Közlenmiş Patlıcan Salatası'],
+    hızlı: ['Mercimek Çorbası','Közlenmiş Patlıcan Salatası','Levrek Izgara'],
+    kolay: ['Mercimek Çorbası','Levrek Izgara','Sütlaç'],
+    et: ['İzmir Köfte'],
+    balık: ['Levrek Izgara'],
+    deniz: ['Levrek Izgara'],
+    tatlı: ['Sütlaç'],
+    çorba: ['Mercimek Çorbası'],
+    salata: ['Közlenmiş Patlıcan Salatası'],
+    börek: ['Ispanaklı Börek'],
+    köfte: ['İzmir Köfte'],
+    sağlıklı: ['Közlenmiş Patlıcan Salatası','Mercimek Çorbası','Levrek Izgara'],
+    protein: ['İzmir Köfte','Levrek Izgara'],
+    diyet: ['Közlenmiş Patlıcan Salatası','Mercimek Çorbası'],
+    kış: ['Mercimek Çorbası','İzmir Köfte','Ispanaklı Börek'],
+    yaz: ['Közlenmiş Patlıcan Salatası','Levrek Izgara'],
+    kahvaltı: ['Ispanaklı Börek'],
+    akşam: ['İzmir Köfte','Levrek Izgara','Ispanaklı Börek'],
+    öğle: ['Mercimek Çorbası','Közlenmiş Patlıcan Salatası'],
+  },
+  genel: {
+    baharat: 'Türk mutfağının temel baharatları: kırmızı toz biber (tatlı/acı), kimyon, kekik, nane, karabiber, zerdeçal ve pul biberdir. Çorbalarda kimyon ve nane, et yemeklerinde karabiber ve kırmızı biber çok kullanılır. 🌶️',
+    kalori: 'Genel olarak: Mercimek çorbası ~150 kcal/porsiyon, ızgara balık ~180 kcal, köfte ~250-300 kcal, börek ~280 kcal, sütlaç ~200 kcal civarındadır. Pişirme yöntemi ve porsiyon büyüklüğüne göre değişir. 🥗',
+    yağ: 'Sağlıklı pişirme için zeytinyağı tercih edin. Kızartma yerine fırın veya ızgara kullanmak kalori miktarını önemli ölçüde düşürür. Günlük 2-3 yemek kaşığı zeytinyağı yeterlidir. 🫒',
+    saklama: 'Pişmiş yemekleri buzdolabında en fazla 3 gün saklayın. Çorba ve sulu yemekler dondurulabilir (2 aya kadar). Börek gibi hamur işlerini oda sıcaklığında 1 gün, buzdolabında 3 gün saklayabilirsiniz. ❄️',
+    teknik: 'Temel pişirme teknikleri: kavurma (soğan/sarımsak için), haşlama (sebze/et), buharda pişirme (en sağlıklı), ızgara (az yağlı), fırınlama. Soğanı altın rengi olana kadar kavurmak yemeklere derin bir tat katar. 👨‍🍳',
+    glutensiz: 'Platformdaki glutensiz tarifler: Levrek Izgara, Közlenmiş Patlıcan Salatası, Mercimek Çorbası, Sütlaç (nişasta bazlı). Ispanaklı Börek ve İzmir Köfte gluten içerir. 🌾',
+    vegan: 'Vegan tarifler: Közlenmiş Patlıcan Salatası. Mercimek Çorbası tereyağı çıkarılırsa vegan olur. Diğer tarifler et, balık veya süt ürünleri içermektedir. 🌱',
+  }
+};
+
+function aiCevapUret(mesaj) {
+  const m = mesaj.toLowerCase()
+    .replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s')
+    .replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c');
+
+  // Selamlama
+  if (/merhaba|selam|hey|nasilsin|nasılsın/.test(m)) {
+    return 'Merhaba! 👋 Ben LezzetAI, yemek konusunda size yardımcı olmak için buradayım. Tarif önerisi, pişirme teknikleri veya besin değerleri hakkında soru sorabilirsiniz! 🍳';
+  }
+
+  // Teşekkür
+  if (/tesekkur|sagol|eyvallah|super|harika|mukemmel/.test(m)) {
+    return 'Rica ederim! 😊 Başka bir konuda yardımcı olabilir miyim?';
+  }
+
+  // Genel bilgi sorularını kontrol et
+  for (const [anahtar, cevap] of Object.entries(TARIF_BILGISI.genel)) {
+    if (m.includes(anahtar)) return cevap;
+  }
+
+  // Kaç dakika / süre sorusu
+  if (/kac dakika|ne kadar surer|sure|hızlı|hizli|çabuk|cabuk/.test(m)) {
+    const hizliTarifler = db.tarifler.filter(t => t.hazirlama_suresi <= 30);
+    if (hizliTarifler.length) {
+      return `30 dakika veya daha kısa süren tarifler: ${hizliTarifler.map(t => `**${t.tarif_adi}** (${t.hazirlama_suresi} dk)`).join(', ')}. ⏱️`;
+    }
+  }
+
+  // Malzeme sorusu
+  if (/malzeme|icinde ne var|ne lazim|ne gerekiyor/.test(m)) {
+    // hangi tarifi soruyorlar?
+    const bulunan = db.tarifler.find(t =>
+      m.includes(t.tarif_adi.toLowerCase().replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c'))
+    );
+    if (bulunan) {
+      return `**${bulunan.tarif_adi}** için malzemeler:\n${bulunan.malzemeler.map(ml => `• ${ml.miktar} ${ml.malzeme_adi}`).join('\n')}\n\nHazırlanış için tarif kartına tıklayabilirsiniz. 🥘`;
+    }
+  }
+
+  // Keyword eşleştirme — tarif öner
+  let onerilen = [];
+  for (const [anahtar, tarifler] of Object.entries(TARIF_BILGISI.keywords)) {
+    if (m.includes(anahtar)) {
+      onerilen = [...new Set([...onerilen, ...tarifler])];
+    }
+  }
+
+  // DB'deki tarifleri de tara
+  if (!onerilen.length) {
+    db.tarifler.forEach(t => {
+      const tadi = t.tarif_adi.toLowerCase().replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c');
+      const tkat = t.kategori.toLowerCase().replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c');
+      if (m.includes(tadi) || m.includes(tkat)) onerilen.push(t.tarif_adi);
+    });
+  }
+
+  if (onerilen.length) {
+    const liste = onerilen.slice(0,3).map(ad => {
+      const t = db.tarifler.find(t => t.tarif_adi === ad);
+      return t ? `${t.emoji || '🍽️'} **${t.tarif_adi}** (${t.hazirlama_suresi} dk, ${t.porsiyon} porsiyon)` : `🍽️ ${ad}`;
+    }).join('\n');
+    return `Size şu tarifleri önerebilirim:\n\n${liste}\n\nDetaylar için Tarifler sayfasından ilgili tarife tıklayabilirsiniz! 😋`;
+  }
+
+  // Varsayılan — en yüksek puanlı tarifi öner
+  const enIyi = [...db.tarifler].sort((a,b) => parseFloat(b.get_ort_puan()) - parseFloat(a.get_ort_puan()))[0];
+  return `Tam olarak anlayamadım ama şunu söyleyebilirim: Şu an platformumuzdaki en beğenilen tarif **${enIyi?.tarif_adi}** (⭐${enIyi?.get_ort_puan()}). Tarif önerisi, malzeme, pişirme süresi veya besin değerleri hakkında soru sorabilirsiniz! 🍳`;
+}
+
+function sendAIMessage() {
+  const input = document.getElementById('ai-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  appendMsg('user', msg);
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    const cevap = aiCevapUret(msg);
+    appendMsg('ai', cevap);
+  }, 600 + Math.random() * 400);
+}
+
+function applyApiKey() {}
+function checkApiKey() {}
+
+
+function sendAISuggestion(text) {
+  document.getElementById('ai-input').value = text;
+  sendAIMessage();
+}
+function appendMsg(role, text) {
+  const box = document.getElementById('ai-messages');
+  const initials = currentUser.ad.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  const div = document.createElement('div');
+  div.className = `msg msg-${role}`;
+  const formatted = text.replace(/\n/g,'<br>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  div.innerHTML = role === 'ai'
+    ? `<div class="msg-avatar msg-ai-avatar">🤖</div><div class="msg-bubble">${formatted}</div>`
+    : `<div class="msg-avatar msg-user-avatar">${initials}</div><div class="msg-bubble">${text}</div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function showTyping() {
+  const box = document.getElementById('ai-messages');
+  const div = document.createElement('div');
+  div.className = 'msg msg-ai'; div.id = 'typing-indicator';
+  div.innerHTML = `<div class="msg-avatar msg-ai-avatar">🤖</div><div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+// ==================== YARDIMCILAR ====================
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = (type==='success'?'✅ ':type==='error'?'❌ ':'ℹ️ ') + msg;
+  t.className = `toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// Modal dışına tıklayınca kapat
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); }));
+</script>
+</body>
+</html>
